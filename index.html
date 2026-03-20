@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Treasure Hunter — Ultimate Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;700&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+<div id="fx-container" class="fx-container"></div>
+
+<!-- ═══════════════ SPLASH ═══════════════ -->
+<div id="splash-screen" class="splash">
+  <div class="splash-layout">
+
+    <!-- LEFT HERO -->
+    <div class="hero-panel">
+      <div class="hero-eyebrow">PATHFINDING ENGINE v5.0</div>
+      <div class="hero-logo-ring">
+        <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+        <span class="hero-icon">🧭</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="ht-main">TREASURE</span>
+        <span class="ht-main">HUNTER</span>
+        <span class="ht-sub">— ULTIMATE EDITION —</span>
+      </h1>
+      <p class="hero-desc">4 AI algorithms · terrain engine · multiplayer · compete live</p>
+      <div class="algo-pills">
+        <span class="ap ap-astar">A* Search</span>
+        <span class="ap ap-bfs">BFS</span>
+        <span class="ap ap-dij">Dijkstra</span>
+        <span class="ap ap-greedy">Greedy</span>
+        <span class="ap ap-online">🌐 Online</span>
+      </div>
+      <div class="leaderboard-mini">
+        <div class="lb-mini-head"><span class="dot-pulse"></span>TOP SCORES</div>
+        <div id="lb-entries"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT CONFIG -->
+    <div class="config-panel">
+
+      <!-- DIFFICULTY -->
+      <section class="cfg-block">
+        <div class="cfg-label">SELECT DIFFICULTY</div>
+        <div class="diff-row">
+          <button class="diff-btn selected" data-diff="easy"><span class="dbi">🌿</span><span class="dbn">Easy</span><span class="dbd">8×8</span></button>
+          <button class="diff-btn" data-diff="medium"><span class="dbi">⚡</span><span class="dbn">Medium</span><span class="dbd">10×10</span></button>
+          <button class="diff-btn" data-diff="hard"><span class="dbi">🔥</span><span class="dbn">Hard</span><span class="dbd">12×12</span></button>
+          <button class="diff-btn" data-diff="extreme"><span class="dbi">💀</span><span class="dbn">Extreme</span><span class="dbd">15×15</span></button>
+        </div>
+      </section>
+
+      <!-- ALGORITHM -->
+      <section class="cfg-block">
+        <div class="cfg-label">CHOOSE ALGORITHM</div>
+        <div class="algo-row">
+          <button class="algo-btn selected" data-algo="astar"><span class="ab-badge a-astar">A*</span><span class="ab-name">A* Search</span><span class="ab-desc">Optimal + fast</span></button>
+          <button class="algo-btn" data-algo="bfs"><span class="ab-badge a-bfs">BFS</span><span class="ab-name">Breadth-First</span><span class="ab-desc">Level by level</span></button>
+          <button class="algo-btn" data-algo="dijkstra"><span class="ab-badge a-dij">DIJ</span><span class="ab-name">Dijkstra</span><span class="ab-desc">Weighted cost</span></button>
+          <button class="algo-btn" data-algo="greedy"><span class="ab-badge a-greedy">GRD</span><span class="ab-name">Greedy</span><span class="ab-desc">Heuristic only</span></button>
+        </div>
+      </section>
+
+      <!-- LAUNCH MODES -->
+      <section class="cfg-block">
+        <div class="cfg-label">LAUNCH MODE</div>
+        <div class="mode-grid">
+          <button id="splash-player" class="mode-card mc-player">
+            <div class="mc-icon">🎮</div>
+            <div class="mc-info"><span class="mc-name">Play as Explorer</span><span class="mc-sub">WASD · Arrows · D-pad</span></div>
+            <div class="mc-arrow">→</div>
+          </button>
+          <button id="splash-ai" class="mode-card mc-ai">
+            <div class="mc-icon">🤖</div>
+            <div class="mc-info"><span class="mc-name">Auto Solver</span><span class="mc-sub">Visualize algorithm</span></div>
+            <div class="mc-arrow">→</div>
+          </button>
+          <button id="splash-online" class="mode-card mc-online">
+            <div class="mc-icon">🌐</div>
+            <div class="mc-info"><span class="mc-name">Online Multiplayer</span><span class="mc-sub">Room code · Play a friend</span></div>
+            <div class="mc-arrow">→</div>
+          </button>
+          <button id="splash-2p" class="mode-card mc-2p">
+            <div class="mc-icon">👥</div>
+            <div class="mc-info"><span class="mc-name">Local 2-Player</span><span class="mc-sub">Split keyboard · Bombs</span></div>
+            <div class="mc-arrow">→</div>
+          </button>
+          <button id="splash-compare" class="mode-card mc-compare">
+            <div class="mc-icon">⚔️</div>
+            <div class="mc-info"><span class="mc-name">Algorithm Race</span><span class="mc-sub">All 4 compete live</span></div>
+            <div class="mc-arrow">→</div>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ GAME SCREEN ═══════════════ -->
+<div id="game-screen" class="game-screen hidden">
+  <div class="gs-layout">
+
+    <!-- TOP BAR -->
+    <header class="gs-topbar">
+      <div class="gs-tl">
+        <button id="btn-back" class="icon-btn">←</button>
+        <span class="gs-title">🧭 TREASURE HUNTER</span>
+      </div>
+      <div class="gs-badges">
+        <span class="badge bm" id="mode-badge">PLAYER</span>
+        <span class="badge bd" id="diff-badge">EASY</span>
+        <span class="badge ba" id="algo-badge">A*</span>
+      </div>
+    </header>
+
+    <!-- HUD STRIP -->
+    <div class="gs-hud">
+      <div class="hud-item"><span class="hv" id="moves-value">0</span><span class="hl">MOVES</span></div>
+      <div class="hud-item"><span class="hv" id="timer-value">0:00</span><span class="hl">TIME</span></div>
+      <div class="hud-item"><span class="hv gold" id="score-value">1000</span><span class="hl">SCORE</span></div>
+      <div class="hud-item"><span class="hv cyan" id="nodes-value">—</span><span class="hl">NODES</span></div>
+      <div class="hud-item" id="h-lives-wrap" style="display:none"><span class="hv" id="lives-value">❤️</span><span class="hl">LIVES</span></div>
+      <div class="hud-item" id="powerup-hud" style="display:none"><span class="hv gold" id="powerup-value">🛡️</span><span class="hl">POWER</span></div>
+      <div class="hud-item" id="compass-wrap">
+        <div class="compass-ring"><div id="compass-needle" class="compass-needle"></div></div>
+        <span id="compass-dist" class="hl">—</span>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="gs-actions">
+      <button id="btn-ai-solve" class="abtn ab-primary">⚙ Auto Solve</button>
+      <button id="btn-speed" class="abtn ab-speed">⏩ Speed</button>
+      <button id="btn-restart" class="abtn ab-ghost">🔄 New Grid</button>
+      <button id="btn-menu" class="abtn ab-ghost">☰ Menu</button>
+    </div>
+
+    <!-- MESSAGE -->
+    <div id="game-message" class="gs-msg"></div>
+
+    <!-- GRID -->
+    <div class="gs-grid-wrap">
+      <div id="grid" class="grid"></div>
+    </div>
+
+    <!-- D-PAD (desktop always visible) -->
+    <div class="dpad-area">
+      <div class="dpad-legend">
+        <span class="dl">🟦 Agent</span><span class="dl">💛 Treasure</span>
+        <span class="dl" style="color:#ff5544">🟥 Trap</span>
+        <span class="dl" style="color:#888">⬛ Wall</span>
+        <span class="dl" style="color:#a88">🟫 Mud×3</span>
+        <span class="dl" style="color:#88f">❄ Ice</span>
+        <span class="dl" style="color:#fd0">⚡ Power</span>
+      </div>
+      <div class="dpad-grid">
+        <button id="dpad-up"    class="dp dp-up">▲</button>
+        <button id="dpad-left"  class="dp dp-left">◀</button>
+        <button id="dpad-center" class="dp dp-center">🧭</button>
+        <button id="dpad-right" class="dp dp-right">▶</button>
+        <button id="dpad-down"  class="dp dp-down">▼</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ COMPARE SCREEN ═══════════════ -->
+<div id="compare-screen" class="compare-screen hidden">
+  <header class="gs-topbar">
+    <div class="gs-tl">
+      <button id="btn-compare-back" class="icon-btn">←</button>
+      <span class="gs-title">⚔️ ALGORITHM RACE</span>
+    </div>
+    <div class="gs-badges">
+      <span class="badge bd" id="compare-diff-badge">EASY</span>
+    </div>
+  </header>
+  <div class="cmp-actions">
+    <button id="btn-compare-restart" class="abtn ab-primary">🔄 New Race</button>
+    <button id="btn-compare-menu" class="abtn ab-ghost">☰ Menu</button>
+  </div>
+  <div id="compare-winner" class="cmp-winner hidden"></div>
+  <div id="compare-grids-wrap" class="cmp-grids"></div>
+</div>
+
+<!-- ═══════════════ 2-PLAYER SCREEN ═══════════════ -->
+<div id="twop-screen" class="twop-screen hidden">
+  <header class="gs-topbar">
+    <div class="gs-tl">
+      <button id="btn-twop-back" class="icon-btn">←</button>
+      <span class="gs-title">👥 LOCAL 2-PLAYER</span>
+    </div>
+    <div class="gs-badges">
+      <span class="badge" id="twop-diff-badge">EASY</span>
+      <span class="badge gold-badge" id="twop-timer">0:00</span>
+    </div>
+  </header>
+
+  <div class="twop-layout">
+    <!-- P1 PANEL -->
+    <div class="side-panel sp-p1">
+      <div class="sp-tag p1-tag">
+        <span class="sp-icon">🟦</span>
+        <div><div class="sp-name p1-color">PLAYER 1</div><div class="sp-keys">W A S D</div></div>
+      </div>
+      <div class="sp-stats">
+        <div class="sp-row"><span class="sp-lbl">MOVES</span><span class="sp-val" id="p1-moves">0</span></div>
+        <div class="sp-row"><span class="sp-lbl">SCORE</span><span class="sp-val" id="p1-score">1000</span></div>
+        <div class="sp-row" id="p1-lives-wrap"><span class="sp-lbl">LIVES</span><span class="sp-val" id="p1-lives">❤️</span></div>
+        <div class="sp-row" id="p1-power-wrap" style="display:none"><span class="sp-lbl">POWER</span><span class="sp-val" id="p1-power">🛡️</span></div>
+      </div>
+      <div class="sp-progress">
+        <div class="sp-prog-label">DISTANCE TO TREASURE</div>
+        <div class="sp-prog-track"><div class="sp-prog-fill p1-fill" id="p1-progress" style="width:0%"></div></div>
+        <div class="sp-prog-val p1-color" id="p1-dist">—</div>
+      </div>
+      <div class="sp-dpad">
+        <div class="dpad-grid mini">
+          <button id="p1-up"    class="dp dp-up p1-dp">▲</button>
+          <button id="p1-left"  class="dp dp-left p1-dp">◀</button>
+          <button id="p1-center" class="dp dp-center p1-center">P1</button>
+          <button id="p1-right" class="dp dp-right p1-dp">▶</button>
+          <button id="p1-down"  class="dp dp-down p1-dp">▼</button>
+        </div>
+      </div>
+      <button id="p1-bomb-btn" class="bomb-btn p1-bomb">💣 Bomb (1)</button>
+    </div>
+
+    <!-- CENTER -->
+    <div class="twop-center">
+      <div id="twop-message" class="twop-msg"></div>
+      <div class="twop-grid-wrap">
+        <div id="twop-grid" class="grid"></div>
+      </div>
+      <div class="twop-actions">
+        <button id="btn-twop-restart" class="abtn ab-primary">🔄 Rematch</button>
+        <button id="btn-twop-menu" class="abtn ab-ghost">☰ Menu</button>
+      </div>
+    </div>
+
+    <!-- P2 PANEL -->
+    <div class="side-panel sp-p2">
+      <div class="sp-tag p2-tag">
+        <span class="sp-icon">🟥</span>
+        <div><div class="sp-name p2-color">PLAYER 2</div><div class="sp-keys">← ↑ → ↓</div></div>
+      </div>
+      <div class="sp-stats">
+        <div class="sp-row"><span class="sp-lbl">MOVES</span><span class="sp-val" id="p2-moves">0</span></div>
+        <div class="sp-row"><span class="sp-lbl">SCORE</span><span class="sp-val" id="p2-score">1000</span></div>
+        <div class="sp-row" id="p2-lives-wrap"><span class="sp-lbl">LIVES</span><span class="sp-val" id="p2-lives">❤️</span></div>
+        <div class="sp-row" id="p2-power-wrap" style="display:none"><span class="sp-lbl">POWER</span><span class="sp-val" id="p2-power">🛡️</span></div>
+      </div>
+      <div class="sp-progress">
+        <div class="sp-prog-label">DISTANCE TO TREASURE</div>
+        <div class="sp-prog-track"><div class="sp-prog-fill p2-fill" id="p2-progress" style="width:0%"></div></div>
+        <div class="sp-prog-val p2-color" id="p2-dist">—</div>
+      </div>
+      <div class="sp-dpad">
+        <div class="dpad-grid mini">
+          <button id="p2-up"    class="dp dp-up p2-dp">▲</button>
+          <button id="p2-left"  class="dp dp-left p2-dp">◀</button>
+          <button id="p2-center" class="dp dp-center p2-center">P2</button>
+          <button id="p2-right" class="dp dp-right p2-dp">▶</button>
+          <button id="p2-down"  class="dp dp-down p2-dp">▼</button>
+        </div>
+      </div>
+      <button id="p2-bomb-btn" class="bomb-btn p2-bomb">💣 Bomb (1)</button>
+    </div>
+  </div>
+
+  <!-- 2P END -->
+  <div id="twop-end-screen" class="end-overlay hidden">
+    <div class="end-card twop-end-card">
+      <div id="twop-end-emoji" class="end-emoji">🏆</div>
+      <div id="twop-end-title" class="end-title">Player 1 Wins!</div>
+      <div id="twop-end-sub" class="end-sub"></div>
+      <div class="twop-result-row">
+        <div class="twop-result" id="twop-p1-result">
+          <div class="tr-name p1-color">🟦 Player 1</div>
+          <div class="tr-stat"><span class="tr-val" id="tpr-p1-moves">0</span><span class="tr-lbl">moves</span></div>
+          <div class="tr-stat"><span class="tr-val" id="tpr-p1-score">0</span><span class="tr-lbl">score</span></div>
+          <div class="tr-status" id="tpr-p1-status"></div>
+        </div>
+        <div class="vs-divider">VS</div>
+        <div class="twop-result" id="twop-p2-result">
+          <div class="tr-name p2-color">🟥 Player 2</div>
+          <div class="tr-stat"><span class="tr-val" id="tpr-p2-moves">0</span><span class="tr-lbl">moves</span></div>
+          <div class="tr-stat"><span class="tr-val" id="tpr-p2-score">0</span><span class="tr-lbl">score</span></div>
+          <div class="tr-status" id="tpr-p2-status"></div>
+        </div>
+      </div>
+      <div class="end-btns">
+        <button id="twop-end-retry" class="abtn ab-primary">🔄 Play Again</button>
+        <button id="twop-end-menu" class="abtn ab-ghost">☰ Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ONLINE SCREEN ═══════════════ -->
+<div id="online-screen" class="online-screen hidden">
+  <header class="gs-topbar">
+    <div class="gs-tl">
+      <button id="btn-online-back" class="icon-btn">←</button>
+      <span class="gs-title">🌐 ONLINE MULTIPLAYER</span>
+    </div>
+    <div class="gs-badges">
+      <span class="badge" id="online-status-badge">OFFLINE</span>
+    </div>
+  </header>
+
+  <div id="online-lobby" class="online-lobby">
+    <div class="online-tabs">
+      <button id="tab-create" class="otab active">🏠 Create Room</button>
+      <button id="tab-join"   class="otab">🔗 Join Room</button>
+    </div>
+
+    <div id="panel-create" class="online-panel">
+      <div class="rc-lbl">YOUR ROOM CODE</div>
+      <div class="rc-code-box">
+        <span id="room-code-text">…</span>
+        <button id="btn-copy-code" class="rc-copy-btn">📋</button>
+      </div>
+      <div class="rc-actions">
+        <button id="btn-share-link" class="abtn ab-primary">🔗 Copy Invite Link</button>
+      </div>
+      <div id="create-status" class="rc-status"><span class="sdot waiting"></span>Initializing…</div>
+      <div class="rc-players">
+        <div class="rcp p1-rcp">🟦 You (Host)</div>
+        <div class="rcp p2-rcp" id="p2-join-slot">🟥 Waiting for opponent…</div>
+      </div>
+    </div>
+
+    <div id="panel-join" class="online-panel hidden">
+      <div class="rc-lbl">ENTER ROOM CODE</div>
+      <div class="rc-input-row">
+        <input id="room-code-input" class="rc-input" placeholder="WORD-0000" maxlength="12" autocomplete="off" spellcheck="false"/>
+        <button id="btn-join-room" class="abtn ab-primary">Join →</button>
+      </div>
+      <div id="join-status" class="rc-status"><span class="sdot idle"></span>Enter a code to connect</div>
+    </div>
+  </div>
+
+  <div id="online-game-wrap" class="online-game hidden">
+    <div class="online-huds">
+      <div class="online-hud oh-me">
+        <div class="oh-tag">YOU</div>
+        <div class="oh-stats">
+          <span class="oh-val" id="op1-moves">0</span><span class="oh-lbl">MOVES</span>
+          <span class="oh-val" id="op1-score">1000</span><span class="oh-lbl">SCORE</span>
+        </div>
+        <div id="op1-lives-wrap"><span id="op1-lives">❤️</span></div>
+      </div>
+      <div class="oh-timer" id="online-timer">0:00</div>
+      <div class="online-hud oh-opp">
+        <div class="oh-tag">OPPONENT</div>
+        <div class="oh-stats">
+          <span class="oh-val" id="op2-moves">0</span><span class="oh-lbl">MOVES</span>
+          <span class="oh-val" id="op2-score">1000</span><span class="oh-lbl">SCORE</span>
+        </div>
+        <div id="op2-lives-wrap"><span id="op2-lives">❤️</span></div>
+      </div>
+    </div>
+    <div id="online-message" class="twop-msg"></div>
+    <div class="online-grid-wrap">
+      <div id="online-grid" class="grid"></div>
+    </div>
+    <div class="online-dpad-area">
+      <div class="dpad-grid mini">
+        <button id="odp-up"    class="dp dp-up">▲</button>
+        <button id="odp-left"  class="dp dp-left">◀</button>
+        <button id="odp-center" class="dp dp-center">🌐</button>
+        <button id="odp-right" class="dp dp-right">▶</button>
+        <button id="odp-down"  class="dp dp-down">▼</button>
+      </div>
+    </div>
+    <div class="online-btns">
+      <button id="btn-online-restart" class="abtn ab-primary">🔄 New Game</button>
+      <button id="btn-online-quit" class="abtn ab-ghost">☰ Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ END SCREEN ═══════════════ -->
+<div id="end-screen" class="end-overlay hidden">
+  <div class="end-card">
+    <div id="end-emoji" class="end-emoji">🏆</div>
+    <div id="end-title" class="end-title"></div>
+    <div id="end-sub" class="end-sub"></div>
+    <div id="end-phase-title"></div>
+    <div id="end-phase-stats" class="hidden">
+      <div class="end-stats-grid" id="end-stats-grid">
+        <div class="es"><div class="es-l">MOVES</div><div class="es-v" id="es-score">0</div></div>
+        <div class="es"><div class="es-l">TIME</div><div class="es-v">0:00</div></div>
+        <div class="es gold"><div class="es-l">SCORE</div><div class="es-v">0</div></div>
+        <div class="es"><div class="es-l">NODES</div><div class="es-v">—</div></div>
+      </div>
+      <div id="new-highscore-banner" class="hs-banner hidden">🌟 NEW HIGH SCORE!</div>
+    </div>
+    <div id="end-phase-explain" class="hidden">
+      <div id="explain-box" class="explain-box"></div>
+    </div>
+    <div id="end-phase-actions" class="end-btns hidden">
+      <button id="end-retry" class="abtn ab-primary">🔄 Play Again</button>
+      <button id="end-menu" class="abtn ab-ghost">☰ Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
